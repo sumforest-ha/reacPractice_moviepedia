@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react"
+import styles from './ReviewForm.module.css';
+import placeholderImage from '../../assets/placeholder.png'
 
 
 export function ReviewForm ({ 
@@ -25,22 +27,32 @@ export function ReviewForm ({
   }, [])
 
   return(
-    <form action={submit}>
-      <input 
-        name="title" 
-        defaultValue={review.title} 
-        placeholder="제목을 입력하세요." 
-        ref={inputRef}
+    <form className={styles.form} action={submit}>
+      <img src={placeholderImage} />
+      <div className={styles.content}>
+       <div className={styles.titleRating}>
+        <input 
+          name="title" 
+          defaultValue={review.title} 
+          placeholder="제목을 입력하세요." 
+          ref={inputRef}
+        />
+        <select name="rating" defaultValue={review.rating} >
+          <option value={1}>★</option>
+          <option value={2}>★★</option>
+          <option value={3}>★★★</option>
+          <option value={4}>★★★★</option>
+          <option value={5}>★★★★★</option>
+        </select>
+      </div>
+      <textarea 
+        className={styles.textarea}
+        name="content" 
+        placeholder="내용을 입력하세요." 
+        defaultValue={review.content} 
       />
-      <select name="rating" defaultValue={review.rating} >
-        <option value={1}>★</option>
-        <option value={2}>★★</option>
-        <option value={3}>★★★</option>
-        <option value={4}>★★★★</option>
-        <option value={5}>★★★★★</option>
-      </select>
-      <textarea name="content" placeholder="내용을 입력하세요." defaultValue={review.content} />
-      <button>작성완료</button>
+      <button className={styles.button}>작성완료</button>
+      </div>
     </form>
   )
 }

@@ -1,5 +1,5 @@
 
-import { ReviewListItem } from '../ReviewListItem';
+import { ReviewListItem } from '@/components/ReviewListItem';
 import styles from './ReviewList.module.css';
 
 export function ReviewList({ items, onUpdate, onDelete }) {

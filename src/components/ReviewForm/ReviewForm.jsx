@@ -1,6 +1,10 @@
 import { useEffect, useRef } from "react"
 import styles from './ReviewForm.module.css';
 import placeholderImage from '../../assets/placeholder.png'
+import Button from "@/components/Button";
+import Input from "@/components/Input";
+import Select from "@/components/Select";
+import Textarea from "@/components/Textarea";
 
 
 export function ReviewForm ({ 
@@ -31,27 +35,27 @@ export function ReviewForm ({
       <img src={placeholderImage} />
       <div className={styles.content}>
        <div className={styles.titleRating}>
-        <input 
+        <Input 
           name="title" 
           defaultValue={review.title} 
           placeholder="제목을 입력하세요." 
           ref={inputRef}
         />
-        <select name="rating" defaultValue={review.rating} >
+        <Select name="rating" defaultValue={review.rating} >
           <option value={1}>★</option>
           <option value={2}>★★</option>
           <option value={3}>★★★</option>
           <option value={4}>★★★★</option>
           <option value={5}>★★★★★</option>
-        </select>
+        </Select>
       </div>
-      <textarea 
+      <Textarea
         className={styles.textarea}
         name="content" 
         placeholder="내용을 입력하세요." 
         defaultValue={review.content} 
       />
-      <button className={styles.button}>작성완료</button>
+      <Button className={styles.button}>작성완료</Button>
       </div>
     </form>
   )

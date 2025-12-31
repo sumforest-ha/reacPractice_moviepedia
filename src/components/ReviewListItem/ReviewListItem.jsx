@@ -1,14 +1,18 @@
 import styles from './ReviewListItem.module.css';
 import { useState } from 'react'
-import { Modal } from '../Modal';
-import { ReviewForm } from '../ReviewForm';
+import { Modal } from '@/components/Modal';
+import { ReviewForm } from '@/components/ReviewForm';
 import placeholderImage from '../../assets/placeholder.png'
+import Button from '@/components/Button';
+import formatDate from '@/utils/formatDate';
+
+
 
 const STARS = '★★★★★';
 
 export function ReviewListItem({ item, onUpdate, onDelete, }) {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
-  const dateString = (new Date(item.createdAt)).toLocaleDateString()
+  // const dateString = (new Date(item.createdAt)).toLocaleDateString()
   
   const handleEditFormSubmit = (data) => {
     onUpdate(item.id, data)
@@ -24,31 +28,31 @@ export function ReviewListItem({ item, onUpdate, onDelete, }) {
         />
       <div className={styles.rows}>
         <h1 className={styles.title}>{item.title}</h1>
-        <p className={styles.rating}>{item.rating}</p>
-        <p className={styles.date}>{dateString}</p>
+        <p className={styles.rating}>{STARS.slice(0, item.rating)}</p>
+        <p className={styles.date}>{formatDate(item.createdAt)}</p>
         <p className={styles.content}>{item.content}</p>
         <div>
-        <button 
+        <Button 
           className={styles.button}
           variant="ghost"
           onClick={() => setIsEditModalOpen(true)}
           >
           수정
-        </button>
-        <Modal 
+        </Button>
+        <Modal
           isOpen={isEditModalOpen} 
           onClose={() => setIsEditModalOpen(false)} 
         >
           <h2 className={styles.modalTitle}>리뷰 수정</h2>
           <ReviewForm review={item} onSubmit={handleEditFormSubmit} />
         </Modal>
-        <button 
+        <Button 
           className={styles.button}
           variant="danger"
           onClick={() => onDelete(item.id)}
         >
           삭제
-        </button>
+        </Button>
       </div>
       </div>
     </div>

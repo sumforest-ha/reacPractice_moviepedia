@@ -1,3 +1,4 @@
+import LocaleSelect from '@/components/LocaleSelect';
 import logoImage from '../assets/logo.png';
 import styles from './Layout.module.css';
 
@@ -7,15 +8,12 @@ function Layout({ children }) {
       <div className={styles.gnbContainer}>
         <div className={styles.gnb}>
           <img src={logoImage} alt="moviepedia" />
+          <LocaleSelect />
         </div>
       </div>
-      <div className={styles.main}>
-        {children}
-      </div>
+      <div className={styles.main}>{children}</div>
       <div className={styles.footerContainer}>
-        <div className={styles.footer}>
-          서비스 이용약관 | 개인정보 처리방침
-        </div>
+        <div className={styles.footer}>서비스 이용약관 | 개인정보 처리방침</div>
       </div>
     </div>
   );

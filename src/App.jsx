@@ -1,50 +1,83 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ReviewList } from '@/components/ReviewList';
 import { Modal } from '@/components/Modal';
 import { ReviewForm } from '@/components/ReviewForm';
 import Button from '@/components/Button';
 import Layout from '@/components/Layout';
-import mockitems from './mock.json';
 import styles from './App.module.css';
+import axios from './utils/axios';
 
+const LIMIT = 10;
 
 function App() {
-  const [items, setItems] = useState(mockitems);
+  const [items, setItems] = useState([]);
   const [order, setOrder] = useState('createdAt');
   const [isCreateReviewOpen, setIsCreateReviewOpen] = useState(false);
-  const sortedItems = items.toSorted((a, b) => b[order] - a[order]);
+  // const sortedItems = items.toSorted((a, b) => b[order] - a[order]);
+  const [hasNext, setHasNext] = useState(false);
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState(null)
 
-  const handleCreate = (data) => {
-    const now = new Date();
-    const newItem = {
-      id: items.length + 1,
-      ...data,
-      createdAt: now.valueOf(),
-      updatedAt: now.valueOf(),
-    };
-    setItems([newItem, ...items]);
+  const handleLoad = async (orderParam) => {
+    const response = await axios.get('/film-reviews', {
+      params: {
+        order: orderParam,
+        limit: LIMIT,
+      },
+    });
+    const { reviews, paging } = response.data;
+    setItems(reviews);
+    setHasNext(paging.hasNext);
+  };
+
+  const handleLoadMore = async () => {
+    let data = null
+    setIsLoading(true)
+    setError(null)
+    try {
+      const response = await axios.get('/film-reviews', {
+      params: {
+        order,
+        offset: items.length,
+        limit: LIMIT,
+      },
+    });
+     data = response.data
+    } catch (error) {
+      setError(error)
+    } finally {
+      setIsLoading(false)
+    }
+    if (!data) return 
+    const { reviews, paging } = data;
+    setItems((prevItems) => [...prevItems, ...reviews]);
+    setHasNext(paging.hasNext);
+  };
+
+  useEffect(() => {
+    handleLoad(order);
+  }, [order]);
+
+  const handleCreate = async (data) => {
+    const response = await axios.post('/film-reviews', data);
+    const { review } = response.data;
+    setItems((prevItems) => [review, ...prevItems]);
     setIsCreateReviewOpen(false);
   };
 
-  const handleUpdate = (id, data) => {
-    const index = items.findIndex((item) => item.id === id);
-    const now = new Date();
-    const newItem = {
-      ...items[index],
-      ...data,
-      updateAt: now.valueOf(),
-    };
-    const newItems = [
-      ...items.slice(0, index),
-      newItem,
-      ...items.slice(index + 1),
-    ];
-    setItems(newItems);
+  const handleUpdate = async (id, data) => {
+    const response = await axios.patch(`/film-reviews/${id}`, data);
+    const { review } = response.data;
+
+    setItems((prevItems) => {
+      const index = prevItems.findIndex((item) => item.id === id);
+      return [...items.slice(0, index), review, ...items.slice(index + 1)];
+    });
   };
 
-  const handleDelete = (id) => {
-    const nextItems = items.filter((item) => item.id !== id);
-    setItems(nextItems);
+  const handleDelete = async (id) => {
+    await axios.delete(`/film-reviews/${id}`);
+    setItems((prevItems) => prevItems.filter((item) => item.id !== id));
   };
   return (
     <Layout>
@@ -84,10 +117,12 @@ function App() {
         </Modal>
       </div>
       <ReviewList
-        items={sortedItems}
+        items={items}
         onUpdate={handleUpdate}
         onDelete={handleDelete}
       />
+      {hasNext && <Button disabled={isLoading} onClick={handleLoadMore}>더 불러오기</Button>}
+      {error && <div>오류가 발생했습니다.</div>}
     </Layout>
   );
 }

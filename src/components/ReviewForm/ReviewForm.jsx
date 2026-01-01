@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react"
 import styles from './ReviewForm.module.css';
-import placeholderImage from '../../assets/placeholder.png'
 import Button from "@/components/Button";
 import Input from "@/components/Input";
 import Select from "@/components/Select";
 import Textarea from "@/components/Textarea";
+import FileInput from "@/components/FileInput";
 
 
 export function ReviewForm ({ 
@@ -18,12 +18,6 @@ export function ReviewForm ({
 }) {
   const inputRef = useRef(null)
 
-  const submit = (formData) => {
-    const data = Object.fromEntries(formData.entries())
-    onSubmit(data)
-  
-  }
-
   useEffect(()=>{
     if (inputRef.current) {
       inputRef.current.focus()
@@ -31,8 +25,8 @@ export function ReviewForm ({
   }, [])
 
   return(
-    <form className={styles.form} action={submit}>
-      <img src={placeholderImage} />
+    <form className={styles.form} action={onSubmit}>
+      <FileInput name="imgFile" initialPreview={review.imgUrl}/>
       <div className={styles.content}>
        <div className={styles.titleRating}>
         <Input 

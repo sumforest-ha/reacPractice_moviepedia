@@ -1,0 +1,69 @@
+
+import placeholderImage from '../assets/placeholder.png'
+import { useState, useEffect, useRef } from 'react'
+import styles from './FileInput.module.css';
+import closeIcon from '@/assets/close.svg'
+
+function FileInput({ className, name, initialPreview }) {
+  const [file, setFile] = useState(null) //  선택됨 첨부파일 
+  const[preview, setPreview] = useState(null)   // 미리보기에 보여지는 파일
+  const inputRef = useRef()
+
+  const handleChange = (event) => {
+    const nextFile = event.target.files[0]
+    setFile(nextFile)
+  }
+
+  const handleClear = () => {
+    setFile(null)
+    if (inputRef.current) {
+      inputRef.current.value=''
+    }
+  }
+
+  const handleClick = () => {
+    if (inputRef.current) {
+      inputRef.current.click()
+    }
+  }
+  
+
+  useEffect(() => {
+    if(!file) {
+      setPreview(initialPreview || null)
+      return
+    }
+    const objectUrl = URL.createObjectURL(file)
+    setPreview(objectUrl)
+    return () => {
+      URL.revokeObjectURL(objectUrl)
+    }
+  }, [file, initialPreview])
+
+  return (
+    <div className={`${styles.container} ${className}`}>
+    <input 
+      name={name} 
+      type="file" 
+      onChange={handleChange} 
+      ref={inputRef}
+      hidden
+    />
+    <img 
+      className={styles.preview}
+      src={preview || placeholderImage} 
+      onClick={handleClick}
+    />
+    {file &&(
+      <div className={styles.clear} onClick={handleClear}>
+        <img className={styles.icon} src={closeIcon} art='clear'/>
+      </div> 
+    
+    )}
+
+    </div>
+  )
+}
+// 파일인풋은 비제어 인풋 
+
+export default FileInput
